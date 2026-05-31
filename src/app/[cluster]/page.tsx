@@ -6,22 +6,17 @@ import { allArticles, getArticlesByCluster } from '@/data/articles'
 import ArticleCard from '@/components/ArticleCard'
 import Breadcrumb from '@/components/Breadcrumb'
 
-interface Props {
-  params: Promise<{ cluster: string }>
-}
+interface Props { params: Promise<{ cluster: string }> }
 
 export async function generateStaticParams() {
   return clusters.map(c => ({ cluster: c.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { cluster: clusterSlug } = await params
-  const cluster = getCluster(clusterSlug)
+  const { cluster: slug } = await params
+  const cluster = getCluster(slug)
   if (!cluster) return {}
-  return {
-    title: cluster.metaTitle,
-    description: cluster.metaDescription,
-  }
+  return { title: cluster.metaTitle, description: cluster.metaDescription }
 }
 
 export default async function ClusterPage({ params }: Props) {
@@ -30,75 +25,75 @@ export default async function ClusterPage({ params }: Props) {
   if (!cluster) notFound()
 
   const articles = getArticlesByCluster(clusterSlug)
-  const otherClusters = clusters.filter(c => c.slug !== clusterSlug).slice(0, 4)
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://happycathub.co.uk' },
-      { '@type': 'ListItem', position: 2, name: cluster.name },
-    ],
-  }
+  const related = clusters.filter(c => c.slug !== clusterSlug).slice(0, 4)
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-
-      {/* Cluster hero */}
-      <div style={{ background: 'linear-gradient(135deg, #2C3E35, #4A6B50)', color: 'white', padding: '3rem 1.5rem' }}>
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>{cluster.icon}</div>
-          <h1 style={{ fontSize: 'clamp(1.75rem, 4vw, 2.5rem)', fontWeight: 700, color: 'white', marginBottom: '0.75rem' }}>
-            {cluster.name}
-          </h1>
-          <p style={{ fontSize: '1.05rem', color: '#C8D8CA', maxWidth: '600px', lineHeight: 1.7 }}>
-            {cluster.description}
-          </p>
+      {/* Cluster header */}
+      <div style={{ backgroundColor: '#F8F6F2', borderBottom: '1px solid #E4E1DA', padding: '40px 24px 32px' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <Breadcrumb crumbs={[{ label: cluster.name }]} />
+          <div style={{ maxWidth: '640px' }}>
+            <span style={{
+              display: 'inline-block',
+              fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.07em',
+              textTransform: 'uppercase', color: '#2E5C42',
+              backgroundColor: '#EBF0EC', padding: '3px 10px',
+              borderRadius: '4px', marginBottom: '14px',
+            }}>
+              Topic guide
+            </span>
+            <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2.125rem)', fontWeight: 700, letterSpacing: '-0.025em', marginBottom: '10px', lineHeight: 1.2 }}>
+              {cluster.name}
+            </h1>
+            <p style={{ color: '#5C5C5C', fontSize: '0.9375rem', lineHeight: 1.7, marginBottom: '0' }}>
+              {cluster.description}
+            </p>
+          </div>
         </div>
       </div>
 
-      <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '2rem 1.5rem' }}>
-        <Breadcrumb crumbs={[{ label: cluster.name }]} />
-
-        <div style={{ marginBottom: '2rem' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.25rem' }}>
-            {articles.length} articles in this topic
-          </h2>
-          <p style={{ color: '#7A9A7E', fontSize: '0.875rem' }}>
-            All the guidance you need for {cluster.name.toLowerCase()}, in one place.
+      {/* Articles */}
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 24px' }}>
+        <div style={{ marginBottom: '20px' }}>
+          <p style={{ fontSize: '0.8125rem', color: '#9A9A9A' }}>
+            {articles.length} article{articles.length !== 1 ? 's' : ''} in this topic
           </p>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.25rem', marginBottom: '3rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '12px', marginBottom: '48px' }}>
           {articles.map(a => (
             <ArticleCard key={a.slug} article={a} showCluster={false} />
           ))}
         </div>
 
-        {/* Other topics */}
-        <div style={{ borderTop: '1px solid #E8E4DA', paddingTop: '2rem' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '1rem', color: '#5A6B61' }}>
-            Other topics you might find helpful
-          </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.75rem' }}>
-            {otherClusters.map(c => (
+        {/* Related topics */}
+        <div style={{ borderTop: '1px solid #EEECE8', paddingTop: '32px' }}>
+          <p style={{ fontSize: '0.75rem', fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: '#9A9A9A', marginBottom: '16px' }}>
+            Related topics
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '8px', marginBottom: '24px' }}>
+            {related.map(c => (
               <Link key={c.slug} href={`/${c.slug}`} style={{ textDecoration: 'none' }}>
-                <div className="card" style={{ padding: '1rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-                  <span style={{ fontSize: '1.5rem' }}>{c.icon}</span>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.875rem', color: '#2C3E35' }}>{c.name}</div>
-                    <div style={{ fontSize: '0.75rem', color: '#7A9A7E' }}>{c.articles.length} articles</div>
-                  </div>
+                <div style={{
+                  padding: '14px 16px',
+                  backgroundColor: '#F8F6F2',
+                  border: '1px solid #E4E1DA',
+                  borderRadius: '8px',
+                  transition: 'border-color 0.15s',
+                }}
+                                  >
+                  <div style={{ fontWeight: 600, fontSize: '0.875rem', color: '#111111', marginBottom: '2px' }}>{c.name}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#9A9A9A' }}>{c.articles.length} articles</div>
                 </div>
               </Link>
             ))}
           </div>
-          <div style={{ marginTop: '1rem' }}>
-            <Link href="/advice-hub" style={{ color: '#4A6B50', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem' }}>
-              ← Back to all advice
-            </Link>
-          </div>
+          <Link href="/advice-hub" style={{ fontSize: '0.875rem', fontWeight: 500, color: '#2E5C42', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M8 2L4 6l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            All articles
+          </Link>
         </div>
       </div>
     </>

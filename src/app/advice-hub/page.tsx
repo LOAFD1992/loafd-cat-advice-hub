@@ -6,46 +6,68 @@ import ArticleCard from '@/components/ArticleCard'
 import Breadcrumb from '@/components/Breadcrumb'
 
 export const metadata: Metadata = {
-  title: 'Cat Advice Hub | All Articles & Guides',
-  description: "Browse all our cat stress, behaviour, and wellbeing guides. 40+ articles covering every major topic — from litter tray problems to fireworks fear.",
+  title: 'All Cat Advice Articles',
+  description: "Browse all Happy Cat Hub articles — 40+ guides covering cat stress, behaviour, litter trays, introductions, and more. Free UK cat advice from LOAFD.",
 }
 
 export default function AdviceHubPage() {
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1.5rem' }}>
-      <Breadcrumb crumbs={[{ label: 'Advice Hub' }]} />
-
-      <div style={{ marginBottom: '2.5rem' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem' }}>Cat Advice Hub</h1>
-        <p style={{ color: '#5A6B61', fontSize: '1rem', maxWidth: '700px', lineHeight: 1.7 }}>
-          Every article we&rsquo;ve written to help you understand and support your cat &mdash; organised by topic. Use the filters below to find what you need quickly.
-        </p>
+    <>
+      {/* Header */}
+      <div style={{ backgroundColor: '#F8F6F2', borderBottom: '1px solid #E4E1DA', padding: '40px 24px 32px' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+          <Breadcrumb crumbs={[{ label: 'Advice Hub' }]} />
+          <h1 style={{ fontSize: 'clamp(1.5rem, 3vw, 2rem)', fontWeight: 700, letterSpacing: '-0.025em', marginBottom: '8px' }}>
+            Cat Advice Hub
+          </h1>
+          <p style={{ color: '#5C5C5C', fontSize: '0.9375rem', maxWidth: '600px', lineHeight: 1.65 }}>
+            Every article organised by topic. {allArticles.length} guides covering cat stress, behaviour, life changes, calming products, and more.
+          </p>
+        </div>
       </div>
 
-      {clusters.map(cluster => {
-        const articles = cluster.articles
-          .map(slug => allArticles.find(a => a.slug === slug))
-          .filter(Boolean) as typeof allArticles
+      {/* Article clusters */}
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '40px 24px' }}>
+        {clusters.map((cluster, idx) => {
+          const articles = cluster.articles
+            .map(slug => allArticles.find(a => a.slug === slug))
+            .filter(Boolean) as typeof allArticles
 
-        return (
-          <section key={cluster.slug} style={{ marginBottom: '3rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <span style={{ fontSize: '1.5rem' }}>{cluster.icon}</span>
-                <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>{cluster.name}</h2>
+          return (
+            <section key={cluster.slug} style={{ marginBottom: idx < clusters.length - 1 ? '48px' : 0 }}>
+              <div style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                marginBottom: '16px', flexWrap: 'wrap', gap: '8px',
+                paddingBottom: '12px', borderBottom: '1px solid #EEECE8',
+              }}>
+                <div>
+                  <h2 style={{ fontSize: '1.0625rem', fontWeight: 700, margin: '0 0 2px', letterSpacing: '-0.015em' }}>
+                    {cluster.name}
+                  </h2>
+                  <p style={{ fontSize: '0.8rem', color: '#9A9A9A', margin: 0 }}>
+                    {articles.length} articles
+                  </p>
+                </div>
+                <Link href={`/${cluster.slug}`} style={{
+                  fontSize: '0.8125rem', fontWeight: 500,
+                  color: '#2E5C42', textDecoration: 'none',
+                  display: 'flex', alignItems: 'center', gap: '4px',
+                }}>
+                  View topic page
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+                    <path d="M2 5.5h7M6 2.5l3 3-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </Link>
               </div>
-              <Link href={`/${cluster.slug}`} style={{ color: '#4A6B50', fontSize: '0.875rem', fontWeight: 600, textDecoration: 'none' }}>
-                View all in topic →
-              </Link>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
-              {articles.map(a => (
-                <ArticleCard key={a.slug} article={a} showCluster={false} />
-              ))}
-            </div>
-          </section>
-        )
-      })}
-    </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '10px' }}>
+                {articles.map(a => (
+                  <ArticleCard key={a.slug} article={a} showCluster={false} />
+                ))}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+    </>
   )
 }
